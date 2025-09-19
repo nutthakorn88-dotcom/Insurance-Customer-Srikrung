@@ -1,0 +1,2483 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจัดการประกันรถยนต์</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary: #3498db;
+            --primary-dark: #2980b9;
+            --secondary: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --info: #1abc9c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --gray: #95a5a6;
+            --white: #ffffff;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8f9fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 20px 0;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            text-align: center;
+            font-size: 2rem;
+        }
+
+        .card {
+            background-color: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 30px;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--light);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            color: var(--primary-dark);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            text-decoration: none;
+            margin-right: 5px;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-dark);
+            opacity: 0.9;
+        }
+
+        .btn-success {
+            background-color: var(--secondary);
+        }
+
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+        }
+
+        .btn-warning:hover {
+            background-color: #d35400;
+        }
+
+        .btn-info {
+            background-color: var(--info);
+        }
+
+        .btn-info:hover {
+            background-color: #16a085;
+        }
+
+        .btn-secondary {
+            background-color: var(--gray);
+        }
+
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            margin-right: -5px;
+            margin-left: -5px;
+        }
+
+        .form-col {
+            flex: 1;
+            padding-right: 5px;
+            padding-left: 5px;
+            min-width: 200px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: 'Sarabun', sans-serif;
+            font-size: 0.95rem;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+
+        .error-message {
+            color: var(--danger);
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background-color: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 15px;
+            margin-right: 15px;
+            text-align: center;
+        }
+
+        .stat-card:last-child {
+            margin-right: 0;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: var(--light);
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+        }
+
+        th[data-sort]:hover {
+            background-color: #e0e0e0;
+        }
+
+        th[data-sort]::after {
+            content: '\f0dc';
+            font-family: 'Font Awesome 5 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 10px;
+            opacity: 0.5;
+        }
+
+        th[data-sort='asc']::after {
+            content: '\f0de';
+            opacity: 1;
+        }
+
+        th[data-sort='desc']::after {
+            content: '\f0dd';
+            opacity: 1;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .action-buttons {
+            display: flex;
+        }
+
+        .action-buttons button {
+            margin-right: 5px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .pagination button {
+            padding: 8px 12px;
+            margin: 0 5px;
+            background-color: var(--white);
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .pagination button:hover {
+            background-color: var(--light);
+        }
+
+        .pagination button.active {
+            background-color: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination-info {
+            text-align: center;
+            margin-top: 10px;
+            color: var(--gray);
+        }
+
+        .search-container {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px 0 0 4px;
+            font-size: 0.95rem;
+        }
+
+        .search-btn {
+            padding: 10px 15px;
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+        }
+
+        .records-per-page {
+            margin-left: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .records-per-page select {
+            padding: 8px;
+            margin-left: 5px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: var(--white);
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--light);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: var(--primary-dark);
+        }
+
+        .close {
+            color: var(--gray);
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: var(--dark);
+        }
+
+        .detail-row {
+            display: flex;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed var(--light);
+        }
+
+        .detail-label {
+            flex: 1;
+            font-weight: 600;
+            color: var(--gray);
+        }
+
+        .detail-value {
+            flex: 2;
+        }
+
+        .alert-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+            max-width: 350px;
+        }
+
+        .alert {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            box-shadow: var(--shadow);
+            animation: slideIn 0.3s ease;
+        }
+
+        .alert i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .alert-success {
+            background-color: var(--secondary);
+        }
+
+        .alert-danger {
+            background-color: var(--danger);
+        }
+
+        .alert-warning {
+            background-color: var(--warning);
+        }
+
+        .alert-info {
+            background-color: var(--info);
+        }
+
+        .close-alert {
+            margin-left: auto;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.8);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--light);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .advanced-search {
+            background-color: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .advanced-search-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary-dark);
+        }
+
+        .advanced-search-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .advanced-search-form .form-group {
+            flex: 1;
+            min-width: 200px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .form-col {
+                margin-bottom: 10px;
+            }
+            
+            .stats-container {
+                flex-direction: column;
+            }
+            
+            .stat-card {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+            
+            .search-container {
+                flex-direction: column;
+            }
+            
+            .search-btn {
+                border-radius: 4px;
+                margin-top: 5px;
+            }
+            
+            .records-per-page {
+                margin-left: 0;
+                margin-top: 10px;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .action-buttons button {
+                margin-right: 0;
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1><i class="fas fa-car"></i> ระบบจัดการประกันรถยนต์</h1>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Form Section -->
+        <section class="form-section card">
+            <div class="card-header">
+                <h2 class="card-title">เพิ่มข้อมูลประกันรถยนต์</h2>
+                <div>
+                    <button type="button" class="btn btn-secondary" onclick="generateRandomData()">
+                        <i class="fas fa-random"></i> สร้างข้อมูลตัวอย่าง
+                    </button>
+                    <button type="button" class="btn btn-danger" onclick="clearForm()">
+                        <i class="fas fa-eraser"></i> ล้างฟอร์ม
+                    </button>
+                </div>
+            </div>
+            
+            <form id="formInsurance">
+                <!-- Personal Information -->
+                <h3>ข้อมูลส่วนตัว</h3>
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="custName">ชื่อลูกค้า <span class="text-danger">*</span></label>
+                            <input type="text" id="custName" required>
+                            <div id="custName-error" class="error-message"></div>
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="memberLevel">ระดับสมาชิก</label>
+                            <select id="memberLevel" onchange="toggleMemberCode()">
+                                <option value="ไม่เป็นสมาชิก">ไม่เป็นสมาชิก</option>
+                                <option value="Lv.6">Lv.6</option>
+                                <option value="Lv.5">Lv.5</option>
+                                <option value="Lv.4">Lv.4</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-col" id="memberCodeField" style="display: none;">
+                        <div class="form-group">
+                            <label for="memberCode">รหัสสมาชิก</label>
+                            <input type="text" id="memberCode">
+                            <div id="memberCode-error" class="error-message"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="phone">เบอร์โทร <span class="text-danger">*</span></label>
+                            <input type="text" id="phone" required>
+                            <div id="phone-error" class="error-message"></div>
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="address">ที่อยู่</label>
+                            <textarea id="address" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="docAddressType">ที่อยู่จัดส่งเอกสาร</label>
+                            <select id="docAddressType" onchange="toggleDocAddress()">
+                                <option value="ตามบัตรประชาชน">ตามบัตรประชาชน</option>
+                                <option value="ที่อยู่อื่น">ที่อยู่อื่น</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-col" id="docAddressField" style="display: none;">
+                        <div class="form-group">
+                            <label for="docAddress">ที่อยู่จัดส่งเอกสาร</label>
+                            <textarea id="docAddress" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Car Information -->
+                <h3>ข้อมูลรถ</h3>
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="plate">ทะเบียนรถ <span class="text-danger">*</span></label>
+                            <input type="text" id="plate" required>
+                            <div id="plate-error" class="error-message"></div>
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="model">ยี่ห้อ/รุ่น <span class="text-danger">*</span></label>
+                            <input type="text" id="model" required>
+                            <div id="model-error" class="error-message"></div>
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="year">ปีรถ <span class="text-danger">*</span></label>
+                            <input type="text" id="year" required>
+                            <div id="year-error" class="error-message"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="vin">เลขตัวถัง (VIN)</label>
+                            <input type="text" id="vin">
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="engineNo">เลขเครื่องยนต์</label>
+                            <input type="text" id="engineNo">
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="cc">ซีซี</label>
+                            <input type="text" id="cc">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="seat">จำนวนที่นั่ง</label>
+                            <input type="text" id="seat">
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="color">สีรถ</label>
+                            <input type="text" id="color">
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="accessory">อุปกรณ์ตกแต่ง</label>
+                            <input type="text" id="accessory">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="useType">ลักษณะการใช้งาน</label>
+                            <select id="useType" onchange="toggleOtherUseType()">
+                                <option value="ใช้ส่วนบุคคล">ใช้ส่วนบุคคล</option>
+                                <option value="รับจ้าง">รับจ้าง</option>
+                                <option value="อื่นๆ">อื่นๆ</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-col" id="otherUseTypeField" style="display: none;">
+                        <div class="form-group">
+                            <label for="otherUseType">ระบุลักษณะการใช้งาน</label>
+                            <input type="text" id="otherUseType">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Insurance Information -->
+                <h3>ข้อมูลประกันภัย</h3>
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="insuranceType">ประเภทประกัน <span class="text-danger">*</span></label>
+                            <select id="insuranceType" onchange="togglePolicySub()" required>
+                                <option value="">เลือกประเภทประกัน</option>
+                                <option value="พรบ">พรบ.</option>
+                                <option value="สมัครใจ">สมัครใจ</option>
+                                <option value="พรบ+สมัครใจ">พรบ.+สมัครใจ</option>
+                            </select>
+                            <div id="insuranceType-error" class="error-message"></div>
+                        </div>
+                    </div>
+                    <div class="form-col" id="policySubField" style="display: none;">
+                        <div class="form-group">
+                            <label for="policySubType">ประเภทประกันภาคสมัครใจ</label>
+                            <select id="policySubType">
+                                <option value="">เลือกประเภทประกัน</option>
+                                <option value="ประกันชั้น 1">ประกันชั้น 1</option>
+                                <option value="ประกันชั้น 2+">ประกันชั้น 2+</option>
+                                <option value="ประกันชั้น 3+">ประกันชั้น 3+</option>
+                                <option value="ประกันชั้น 3">ประกันชั้น 3</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- PRB Information -->
+                <h4>ข้อมูลประกัน พ.ร.บ.</h4>
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="companyPRB">บริษัทประกัน</label>
+                            <input type="text" id="companyPRB">
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="premiumPRB">เบี้ยประกัน (บาท)</label>
+                            <input type="number" id="premiumPRB" step="0.01" min="0" oninput="calcTotal()">
+                            <div id="premiumPRB-error" class="error-message"></div>
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="discountPRB">ส่วนลด (บาท)</label>
+                            <input type="number" id="discountPRB" step="0.01" min="0" oninput="calcTotal()">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="startPRB">วันเริ่มคุ้มครอง</label>
+                            <input type="date" id="startPRB">
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="endPRB">วันหมดอายุ</label>
+                            <input type="date" id="endPRB">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- VOL Information -->
+                <h4>ข้อมูลประกันภาคสมัครใจ</h4>
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="companyVOL">บริษัทประกัน</label>
+                            <input type="text" id="companyVOL">
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="coverageVOL">ทุนประกันภัย (บาท)</label>
+                            <input type="number" id="coverageVOL" step="0.01" min="0">
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="premiumVOL">เบี้ยประกัน (บาท)</label>
+                            <input type="number" id="premiumVOL" step="0.01" min="0" oninput="calcTotal()">
+                            <div id="premiumVOL-error" class="error-message"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="discountVOL">ส่วนลด (บาท)</label>
+                            <input type="number" id="discountVOL" step="0.01" min="0" oninput="calcTotal()">
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="startVOL">วันเริ่มคุ้มครอง</label>
+                            <input type="date" id="startVOL">
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="endVOL">วันหมดอายุ</label>
+                            <input type="date" id="endVOL">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Payment Information -->
+                <h3>การชำระเงิน</h3>
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="paymentType">วิธีการชำระเงิน</label>
+                            <select id="paymentType" onchange="togglePaymentPlan()">
+                                <option value="เต็มจำนวน">เต็มจำนวน</option>
+                                <option value="ผ่อนชำระ">ผ่อนชำระ</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-col" id="paymentMonthField" style="display: none;">
+                        <div class="form-group">
+                            <label for="paymentMonth">ระยะเวลาผ่อนชำระ</label>
+                            <select id="paymentMonth" onchange="togglePaymentOther()">
+                                <option value="3m">3 เดือน</option>
+                                <option value="6m">6 เดือน</option>
+                                <option value="10m">10 เดือน</option>
+                                <option value="other">อื่นๆ</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-col" id="paymentOtherField" style="display: none;">
+                        <div class="form-group">
+                            <label for="paymentOther">ระบุระยะเวลา (เดือน)</label>
+                            <input type="text" id="paymentOther">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="totalPremium">ยอดรวมทั้งสิ้น (บาท)</label>
+                            <input type="text" id="totalPremium" readonly>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <button type="button" class="btn btn-success" onclick="addRecord()">
+                        <i class="fas fa-save"></i> บันทึกข้อมูล
+                    </button>
+                </div>
+            </form>
+        </section>
+        
+        <!-- Data Section -->
+        <section class="data-section">
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalRecords">0</div>
+                    <div class="stat-label">จำนวนรายการทั้งหมด</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalAmount">0.00</div>
+                    <div class="stat-label">ยอดรวมทั้งหมด (บาท)</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">ข้อมูลประกันรถยนต์</h2>
+                    <div>
+                        <button type="button" class="btn btn-secondary" onclick="backupData()">
+                            <i class="fas fa-download"></i> สำรองข้อมูล
+                        </button>
+                        <button type="button" class="btn btn-info" onclick="document.getElementById('importFile').click()">
+                            <i class="fas fa-file-import"></i> นำเข้าข้อมูล
+                        </button>
+                        <input type="file" id="importFile" style="display: none;" accept=".json,.xlsx,.xls,.csv">
+                        <button type="button" class="btn btn-info" onclick="exportExcel()">
+                            <i class="fas fa-file-excel"></i> ส่งออก Excel
+                        </button>
+                        <button type="button" class="btn btn-info" onclick="exportCSV()">
+                            <i class="fas fa-file-csv"></i> ส่งออก CSV
+                        </button>
+                        <button type="button" class="btn btn-info" onclick="printTable()">
+                            <i class="fas fa-print"></i> พิมพ์
+                        </button>
+                        <button type="button" class="btn btn-danger" onclick="deleteSelectedRecords()">
+                            <i class="fas fa-trash"></i> ลบที่เลือก
+                        </button>
+                        <button type="button" class="btn btn-danger" onclick="clearAllData()">
+                            <i class="fas fa-trash-alt"></i> ลบทั้งหมด
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Advanced Search -->
+                <div class="advanced-search">
+                    <div class="advanced-search-title">ค้นหาขั้นสูง</div>
+                    <form id="advancedSearchForm" class="advanced-search-form">
+                        <div class="form-group">
+                            <label for="searchDateFrom">วันที่เริ่มต้น</label>
+                            <input type="date" id="searchDateFrom">
+                        </div>
+                        <div class="form-group">
+                            <label for="searchDateTo">วันที่สิ้นสุด</label>
+                            <input type="date" id="searchDateTo">
+                        </div>
+                        <div class="form-group">
+                            <label for="searchInsuranceType">ประเภทประกัน</label>
+                            <select id="searchInsuranceType">
+                                <option value="">ทั้งหมด</option>
+                                <option value="พรบ">พรบ.</option>
+                                <option value="สมัครใจ">สมัครใจ</option>
+                                <option value="พรบ+สมัครใจ">พรบ.+สมัครใจ</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="display: flex; align-items: flex-end;">
+                            <button type="submit" class="btn btn-primary">ค้นหา</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Search and Pagination -->
+                <div class="search-container">
+                    <input type="text" id="searchInput" class="search-input" placeholder="ค้นหาข้อมูล...">
+                    <button class="search-btn" onclick="appState.filterTable()">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <div class="records-per-page">
+                        <label for="recordsPerPage">แสดง:</label>
+                        <select id="recordsPerPage" onchange="appState.changeRecordsPerPage()">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Table -->
+                <div class="table-container">
+                    <table id="tableRecords">
+                        <thead>
+                            <tr>
+                                <th>
+                                    <input type="checkbox" id="selectAll" onchange="appState.toggleSelectAll()">
+                                </th>
+                                <th data-sort="custName">ชื่อลูกค้า</th>
+                                <th data-sort="memberLevel">ระดับสมาชิก</th>
+                                <th data-sort="memberCode">รหัสสมาชิก</th>
+                                <th data-sort="phone">เบอร์โทร</th>
+                                <th data-sort="address">ที่อยู่</th>
+                                <th data-sort="plate">ทะเบียนรถ</th>
+                                <th data-sort="model">ยี่ห้อ/รุ่น</th>
+                                <th data-sort="year">ปีรถ</th>
+                                <th data-sort="insuranceType">ประเภทประกัน</th>
+                                <th data-sort="totalAmount">ยอดรวม (บาท)</th>
+                                <th data-sort="recordDate">วันที่บันทึก</th>
+                                <th>การจัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data will be rendered here -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="pagination-info">
+                    แสดง <span id="showingStart">0</span> ถึง <span id="showingEnd">0</span> จาก <span id="totalRows">0</span> รายการ
+                </div>
+                
+                <div class="pagination" id="pagination">
+                    <!-- Pagination will be rendered here -->
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <!-- Detail Modal -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">รายละเอียดข้อมูลประกันรถยนต์</h3>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div id="modalBody">
+                <!-- Detail content will be rendered here -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Alert Container -->
+    <div id="alertContainer" class="alert-container"></div>
+    
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+    </div>
+    
+    <script>
+        // Application State
+        const appState = {
+            records: JSON.parse(localStorage.getItem('insuranceRecords')) || [],
+            currentPage: 1,
+            recordsPerPage: 10,
+            sortColumn: '',
+            sortDirection: 'asc',
+            filteredRecords: [],
+            selectedRecords: new Set(),
+            
+            init() {
+                this.filteredRecords = [...this.records];
+                this.updateStats();
+                this.renderTable();
+            },
+            
+            saveRecords() {
+                try {
+                    const dataStr = JSON.stringify(this.records);
+                    // ตรวจสอบขนาดข้อมูล (ประมาณ 5MB)
+                    if (dataStr.length > 5 * 1024 * 1024) {
+                        showAlert('ข้อมูลมีขนาดใหญ่เกินไป ไม่สามารถบันทึกได้', 'danger');
+                        return false;
+                    }
+                    localStorage.setItem('insuranceRecords', dataStr);
+                    return true;
+                } catch (e) {
+                    console.error('Error saving to localStorage:', e);
+                    showAlert('เกิดข้อผิดพลาดในการบันทึกข้อมูล', 'danger');
+                    return false;
+                }
+            },
+            
+            updateStats() {
+                document.getElementById('totalRecords').textContent = this.records.length.toLocaleString('th-TH');
+                
+                const totalAmount = this.records.reduce((sum, record) => sum + record.totalAmount, 0);
+                document.getElementById('totalAmount').textContent = totalAmount.toLocaleString('th-TH', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            },
+            
+            renderTable() {
+                const tableBody = document.querySelector('#tableRecords tbody');
+                tableBody.innerHTML = '';
+                
+                // Apply search filter
+                const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+                this.filteredRecords = this.records.filter(record => {
+                    return Object.values(record).some(value => 
+                        String(value).toLowerCase().includes(searchTerm)
+                    );
+                });
+                
+                // Apply advanced search filters
+                const searchDateFrom = document.getElementById('searchDateFrom').value;
+                const searchDateTo = document.getElementById('searchDateTo').value;
+                const searchInsuranceType = document.getElementById('searchInsuranceType').value;
+                
+                if (searchDateFrom || searchDateTo || searchInsuranceType) {
+                    this.filteredRecords = this.filteredRecords.filter(record => {
+                        // Date range search
+                        let matchesDateRange = true;
+                        if (searchDateFrom || searchDateTo) {
+                            const recordDate = new Date(record.recordDate);
+                            if (searchDateFrom) {
+                                const fromDate = new Date(searchDateFrom);
+                                matchesDateRange = matchesDateRange && recordDate >= fromDate;
+                            }
+                            if (searchDateTo) {
+                                const toDate = new Date(searchDateTo);
+                                toDate.setHours(23, 59, 59, 999); // End of the day
+                                matchesDateRange = matchesDateRange && recordDate <= toDate;
+                            }
+                        }
+                        
+                        // Insurance type search
+                        let matchesInsuranceType = true;
+                        if (searchInsuranceType) {
+                            matchesInsuranceType = record.insuranceType === searchInsuranceType;
+                        }
+                        
+                        return matchesDateRange && matchesInsuranceType;
+                    });
+                }
+                
+                // Apply sorting
+                if (this.sortColumn) {
+                    this.filteredRecords.sort((a, b) => {
+                        let aVal = a[this.sortColumn];
+                        let bVal = b[this.sortColumn];
+                        
+                        // Handle null or undefined values
+                        if (aVal === null || aVal === undefined) aVal = '';
+                        if (bVal === null || bVal === undefined) bVal = '';
+                        
+                        if (typeof aVal === 'string') {
+                            aVal = aVal.toLowerCase();
+                            bVal = bVal.toLowerCase();
+                        }
+                        
+                        if (this.sortDirection === 'asc') {
+                            return aVal > bVal ? 1 : -1;
+                        } else {
+                            return aVal < bVal ? 1 : -1;
+                        }
+                    });
+                }
+                
+                // Pagination
+                const totalPages = Math.ceil(this.filteredRecords.length / this.recordsPerPage);
+                if (this.currentPage > totalPages && totalPages > 0) {
+                    this.currentPage = totalPages;
+                }
+                
+                const startIndex = (this.currentPage - 1) * this.recordsPerPage;
+                const endIndex = Math.min(startIndex + this.recordsPerPage, this.filteredRecords.length);
+                
+                // Update pagination info
+                document.getElementById('showingStart').textContent = this.filteredRecords.length > 0 ? startIndex + 1 : 0;
+                document.getElementById('showingEnd').textContent = endIndex;
+                document.getElementById('totalRows').textContent = this.filteredRecords.length;
+                
+                // Create document fragment for better performance
+                const fragment = document.createDocumentFragment();
+                
+                // Render rows
+                for (let i = startIndex; i < endIndex; i++) {
+                    const record = this.filteredRecords[i];
+                    const row = document.createElement('tr');
+                    
+                    // Checkbox
+                    const checkboxCell = document.createElement('td');
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.dataset.id = record.id;
+                    checkbox.checked = this.selectedRecords.has(record.id);
+                    checkbox.addEventListener('change', function() {
+                        if (this.checked) {
+                            appState.selectedRecords.add(record.id);
+                        } else {
+                            appState.selectedRecords.delete(record.id);
+                        }
+                    });
+                    checkboxCell.appendChild(checkbox);
+                    row.appendChild(checkboxCell);
+                    
+                    // Customer name
+                    const nameCell = document.createElement('td');
+                    nameCell.textContent = record.custName;
+                    nameCell.setAttribute('data-full-text', record.custName);
+                    row.appendChild(nameCell);
+                    
+                    // Member level
+                    const memberLevelCell = document.createElement('td');
+                    memberLevelCell.textContent = record.memberLevel;
+                    memberLevelCell.setAttribute('data-full-text', record.memberLevel);
+                    row.appendChild(memberLevelCell);
+                    
+                    // Member code
+                    const memberCodeCell = document.createElement('td');
+                    memberCodeCell.textContent = record.memberCode || '-';
+                    memberCodeCell.setAttribute('data-full-text', record.memberCode || '-');
+                    row.appendChild(memberCodeCell);
+                    
+                    // Phone
+                    const phoneCell = document.createElement('td');
+                    phoneCell.textContent = record.phone;
+                    phoneCell.setAttribute('data-full-text', record.phone);
+                    row.appendChild(phoneCell);
+                    
+                    // Address
+                    const addressCell = document.createElement('td');
+                    addressCell.textContent = record.address || '-';
+                    addressCell.setAttribute('data-full-text', record.address || '-');
+                    row.appendChild(addressCell);
+                    
+                    // Plate
+                    const plateCell = document.createElement('td');
+                    plateCell.textContent = record.plate;
+                    plateCell.setAttribute('data-full-text', record.plate);
+                    row.appendChild(plateCell);
+                    
+                    // Model
+                    const modelCell = document.createElement('td');
+                    modelCell.textContent = record.model;
+                    modelCell.setAttribute('data-full-text', record.model);
+                    row.appendChild(modelCell);
+                    
+                    // Year
+                    const yearCell = document.createElement('td');
+                    yearCell.textContent = record.year;
+                    yearCell.setAttribute('data-full-text', record.year);
+                    row.appendChild(yearCell);
+                    
+                    // Insurance type
+                    const insuranceTypeCell = document.createElement('td');
+                    insuranceTypeCell.textContent = record.insuranceType;
+                    insuranceTypeCell.setAttribute('data-full-text', record.insuranceType);
+                    row.appendChild(insuranceTypeCell);
+                    
+                    // Total amount
+                    const totalAmountCell = document.createElement('td');
+                    totalAmountCell.textContent = record.totalAmount.toLocaleString('th-TH', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
+                    totalAmountCell.setAttribute('data-full-text', record.totalAmount.toLocaleString('th-TH', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    }));
+                    row.appendChild(totalAmountCell);
+                    
+                    // Record date
+                    const recordDateCell = document.createElement('td');
+                    recordDateCell.textContent = record.recordDate;
+                    recordDateCell.setAttribute('data-full-text', record.recordDate);
+                    row.appendChild(recordDateCell);
+                    
+                    // Actions
+                    const actionsCell = document.createElement('td');
+                    actionsCell.className = 'action-buttons';
+                    
+                    const viewBtn = document.createElement('button');
+                    viewBtn.className = 'btn btn-info btn-sm';
+                    viewBtn.innerHTML = '<i class="fas fa-eye"></i>';
+                    viewBtn.title = 'ดูรายละเอียด';
+                    viewBtn.onclick = () => viewRecord(record.id);
+                    actionsCell.appendChild(viewBtn);
+                    
+                    const editBtn = document.createElement('button');
+                    editBtn.className = 'btn btn-warning btn-sm';
+                    editBtn.innerHTML = '<i class="fas fa-edit"></i>';
+                    editBtn.title = 'แก้ไข';
+                    editBtn.onclick = () => editRecord(record.id);
+                    actionsCell.appendChild(editBtn);
+                    
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'btn btn-danger btn-sm';
+                    deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
+                    deleteBtn.title = 'ลบ';
+                    deleteBtn.onclick = () => deleteRecord(record.id);
+                    actionsCell.appendChild(deleteBtn);
+                    
+                    row.appendChild(actionsCell);
+                    
+                    fragment.appendChild(row);
+                }
+                
+                tableBody.appendChild(fragment);
+                
+                // Render pagination
+                this.renderPagination(totalPages);
+            },
+            
+            renderPagination(totalPages) {
+                const paginationContainer = document.getElementById('pagination');
+                paginationContainer.innerHTML = '';
+                
+                if (totalPages <= 1) return;
+                
+                // Previous button
+                const prevBtn = document.createElement('button');
+                prevBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
+                prevBtn.disabled = this.currentPage === 1;
+                prevBtn.onclick = () => {
+                    if (this.currentPage > 1) {
+                        this.currentPage--;
+                        this.renderTable();
+                    }
+                };
+                paginationContainer.appendChild(prevBtn);
+                
+                // Page numbers
+                let startPage = Math.max(1, this.currentPage - 2);
+                let endPage = Math.min(totalPages, startPage + 4);
+                
+                if (endPage - startPage < 4) {
+                    startPage = Math.max(1, endPage - 4);
+                }
+                
+                for (let i = startPage; i <= endPage; i++) {
+                    const pageBtn = document.createElement('button');
+                    pageBtn.textContent = i;
+                    pageBtn.className = i === this.currentPage ? 'active' : '';
+                    pageBtn.onclick = () => {
+                        this.currentPage = i;
+                        this.renderTable();
+                    };
+                    paginationContainer.appendChild(pageBtn);
+                }
+                
+                // Next button
+                const nextBtn = document.createElement('button');
+                nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
+                nextBtn.disabled = this.currentPage === totalPages;
+                nextBtn.onclick = () => {
+                    if (this.currentPage < totalPages) {
+                        this.currentPage++;
+                        this.renderTable();
+                    }
+                };
+                paginationContainer.appendChild(nextBtn);
+            },
+            
+            sortTable(column) {
+                if (this.sortColumn === column) {
+                    this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+                } else {
+                    this.sortColumn = column;
+                    this.sortDirection = 'asc';
+                }
+                
+                this.renderTable();
+            },
+            
+            filterTable() {
+                this.currentPage = 1;
+                this.renderTable();
+            },
+            
+            changeRecordsPerPage() {
+                this.recordsPerPage = parseInt(document.getElementById('recordsPerPage').value);
+                this.currentPage = 1;
+                this.renderTable();
+            },
+            
+            toggleSelectAll() {
+                const selectAll = document.getElementById('selectAll').checked;
+                const checkboxes = document.querySelectorAll('#tableRecords tbody input[type="checkbox"]');
+                
+                this.selectedRecords.clear();
+                
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = selectAll;
+                    if (selectAll) {
+                        this.selectedRecords.add(parseInt(checkbox.dataset.id));
+                    }
+                });
+            }
+        };
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            appState.init();
+            setupEventListeners();
+        });
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Add event listeners for sorting
+            document.querySelectorAll('th[data-sort]').forEach(th => {
+                th.addEventListener('click', function() {
+                    const column = this.getAttribute('data-sort');
+                    appState.sortTable(column);
+                });
+            });
+            
+            // Add event listener for file input change
+            const importFileInput = document.getElementById('importFile');
+            if (importFileInput) {
+                importFileInput.addEventListener('change', importData);
+            }
+            
+            // Add event listener for search input
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                // Use debounce for better performance
+                let searchTimeout;
+                searchInput.addEventListener('input', function() {
+                    clearTimeout(searchTimeout);
+                    searchTimeout = setTimeout(() => {
+                        appState.filterTable();
+                    }, 300);
+                });
+            }
+            
+            // Add event listener for records per page change
+            const recordsPerPageSelect = document.getElementById('recordsPerPage');
+            if (recordsPerPageSelect) {
+                recordsPerPageSelect.addEventListener('change', function() {
+                    appState.changeRecordsPerPage();
+                });
+            }
+            
+            // Add event listener for select all checkbox
+            const selectAllCheckbox = document.getElementById('selectAll');
+            if (selectAllCheckbox) {
+                selectAllCheckbox.addEventListener('change', function() {
+                    appState.toggleSelectAll();
+                });
+            }
+            
+            // Add event listeners for form field changes
+            document.getElementById('memberLevel').addEventListener('change', toggleMemberCode);
+            document.getElementById('docAddressType').addEventListener('change', toggleDocAddress);
+            document.getElementById('useType').addEventListener('change', toggleOtherUseType);
+            document.getElementById('insuranceType').addEventListener('change', togglePolicySub);
+            document.getElementById('paymentType').addEventListener('change', togglePaymentPlan);
+            
+            // Add event listeners for premium and discount fields to auto-calculate total
+            document.getElementById('premiumPRB').addEventListener('input', calcTotal);
+            document.getElementById('discountPRB').addEventListener('input', calcTotal);
+            document.getElementById('premiumVOL').addEventListener('input', calcTotal);
+            document.getElementById('discountVOL').addEventListener('input', calcTotal);
+            
+            // Add event listener for payment month change
+            const paymentMonthSelect = document.getElementById('paymentMonth');
+            if (paymentMonthSelect) {
+                paymentMonthSelect.addEventListener('change', function() {
+                    const paymentOtherField = document.getElementById('paymentOther');
+                    
+                    if (this.value === 'other') {
+                        document.getElementById('paymentOtherField').style.display = 'block';
+                        paymentOtherField.setAttribute('required', 'required');
+                    } else {
+                        document.getElementById('paymentOtherField').style.display = 'none';
+                        paymentOtherField.removeAttribute('required');
+                    }
+                });
+            }
+            
+            // Setup advanced search
+            const advancedSearchForm = document.getElementById('advancedSearchForm');
+            if (advancedSearchForm) {
+                advancedSearchForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    appState.filterTable();
+                });
+            }
+        }
+        
+        // Toggle member code field based on membership level
+        function toggleMemberCode() {
+            const memberLevel = document.getElementById('memberLevel').value;
+            const memberCodeField = document.getElementById('memberCodeField');
+            
+            if (memberLevel === 'ไม่เป็นสมาชิก') {
+                memberCodeField.style.display = 'none';
+                document.getElementById('memberCode').removeAttribute('required');
+            } else {
+                memberCodeField.style.display = 'block';
+                document.getElementById('memberCode').setAttribute('required', 'required');
+            }
+        }
+        
+        // Toggle document address field
+        function toggleDocAddress() {
+            const docAddressType = document.getElementById('docAddressType').value;
+            const docAddressField = document.getElementById('docAddressField');
+            
+            if (docAddressType === 'ที่อยู่อื่น') {
+                docAddressField.style.display = 'block';
+                document.getElementById('docAddress').setAttribute('required', 'required');
+            } else {
+                docAddressField.style.display = 'none';
+                document.getElementById('docAddress').removeAttribute('required');
+            }
+        }
+        
+        // Toggle other use type field
+        function toggleOtherUseType() {
+            const useType = document.getElementById('useType').value;
+            const otherUseTypeField = document.getElementById('otherUseTypeField');
+            
+            if (useType === 'อื่นๆ') {
+                otherUseTypeField.style.display = 'block';
+                document.getElementById('otherUseType').setAttribute('required', 'required');
+            } else {
+                otherUseTypeField.style.display = 'none';
+                document.getElementById('otherUseType').removeAttribute('required');
+            }
+        }
+        
+        // Toggle policy sub type field
+        function togglePolicySub() {
+            const insuranceType = document.getElementById('insuranceType').value;
+            const policySubField = document.getElementById('policySubField');
+            
+            if (insuranceType === 'สมัครใจ' || insuranceType === 'พรบ+สมัครใจ') {
+                policySubField.style.display = 'block';
+                document.getElementById('policySubType').setAttribute('required', 'required');
+            } else {
+                policySubField.style.display = 'none';
+                document.getElementById('policySubType').removeAttribute('required');
+            }
+        }
+        
+        // Toggle payment plan fields
+        function togglePaymentPlan() {
+            const paymentType = document.getElementById('paymentType').value;
+            const paymentMonthField = document.getElementById('paymentMonthField');
+            
+            if (paymentType === 'ผ่อนชำระ') {
+                paymentMonthField.style.display = 'block';
+                document.getElementById('paymentMonth').setAttribute('required', 'required');
+            } else {
+                paymentMonthField.style.display = 'none';
+                document.getElementById('paymentMonth').removeAttribute('required');
+                document.getElementById('paymentOtherField').style.display = 'none';
+                document.getElementById('paymentOther').removeAttribute('required');
+            }
+        }
+        
+        // Toggle payment other field
+        function togglePaymentOther() {
+            const paymentMonth = document.getElementById('paymentMonth').value;
+            const paymentOtherField = document.getElementById('paymentOtherField');
+            
+            if (paymentMonth === 'other') {
+                paymentOtherField.style.display = 'block';
+                document.getElementById('paymentOther').setAttribute('required', 'required');
+            } else {
+                paymentOtherField.style.display = 'none';
+                document.getElementById('paymentOther').removeAttribute('required');
+            }
+        }
+        
+        // Calculate total premium
+        function calcTotal() {
+            const premiumPRB = parseFloat(document.getElementById('premiumPRB').value) || 0;
+            const discountPRB = parseFloat(document.getElementById('discountPRB').value) || 0;
+            const premiumVOL = parseFloat(document.getElementById('premiumVOL').value) || 0;
+            const discountVOL = parseFloat(document.getElementById('discountVOL').value) || 0;
+            
+            // ตรวจสอบว่าค่าที่ได้เป็นตัวเลขและไม่ติดลบ
+            if (premiumPRB < 0 || discountPRB < 0 || premiumVOL < 0 || discountVOL < 0) {
+                showAlert('ค่าเบี้ยประกันและส่วนลดต้องไม่ติดลบ', 'warning');
+                return;
+            }
+            
+            const total = (premiumPRB - discountPRB) + (premiumVOL - discountVOL);
+            document.getElementById('totalPremium').value = total.toFixed(2);
+        }
+        
+        // Validate form
+        function validateForm() {
+            let isValid = true;
+            
+            // Clear previous error messages
+            document.querySelectorAll('.error-message').forEach(el => el.textContent = '');
+            
+            // Validate customer name
+            const custName = document.getElementById('custName').value.trim();
+            if (!custName) {
+                document.getElementById('custName-error').textContent = 'กรุณากรอกชื่อลูกค้า';
+                isValid = false;
+            } else if (custName.length < 2) {
+                document.getElementById('custName-error').textContent = 'ชื่อลูกค้าต้องมีอย่างน้อย 2 ตัวอักษร';
+                isValid = false;
+            }
+            
+            // Validate phone number
+            const phone = document.getElementById('phone').value.trim();
+            const phoneRegex = /^[0-9]{9,10}$/;
+            if (!phone) {
+                document.getElementById('phone-error').textContent = 'กรุณากรอกเบอร์โทร';
+                isValid = false;
+            } else if (!phoneRegex.test(phone)) {
+                document.getElementById('phone-error').textContent = 'เบอร์โทรต้องเป็นตัวเลข 9-10 หลัก';
+                isValid = false;
+            }
+            
+            // Validate plate number
+            const plate = document.getElementById('plate').value.trim();
+            if (!plate) {
+                document.getElementById('plate-error').textContent = 'กรุณากรอกทะเบียนรถ';
+                isValid = false;
+            }
+            
+            // Validate car model
+            const model = document.getElementById('model').value.trim();
+            if (!model) {
+                document.getElementById('model-error').textContent = 'กรุณากรอกยี่ห้อ/รุ่นรถ';
+                isValid = false;
+            }
+            
+            // Validate car year
+            const year = document.getElementById('year').value.trim();
+            const currentYear = new Date().getFullYear();
+            if (!year) {
+                document.getElementById('year-error').textContent = 'กรุณากรอกปีรถ';
+                isValid = false;
+            } else if (isNaN(year) || year < 1900 || year > currentYear + 1) {
+                document.getElementById('year-error').textContent = `ปีรถต้องอยู่ระหว่าง 1900 - ${currentYear + 1}`;
+                isValid = false;
+            }
+            
+            // Validate insurance type
+            const insuranceType = document.getElementById('insuranceType').value;
+            if (!insuranceType) {
+                document.getElementById('insuranceType-error').textContent = 'กรุณาเลือกประเภทประกัน';
+                isValid = false;
+            }
+            
+            // Validate member code if member level is selected
+            const memberLevel = document.getElementById('memberLevel').value;
+            const memberCode = document.getElementById('memberCode').value.trim();
+            if (memberLevel !== 'ไม่เป็นสมาชิก' && !memberCode) {
+                document.getElementById('memberCode-error').textContent = 'กรุณากรอกรหัสสมาชิก';
+                isValid = false;
+            }
+            
+            // Validate premium amounts
+            const premiumPRB = parseFloat(document.getElementById('premiumPRB').value) || 0;
+            const premiumVOL = parseFloat(document.getElementById('premiumVOL').value) || 0;
+            
+            if (insuranceType === 'พรบ' && premiumPRB <= 0) {
+                document.getElementById('premiumPRB-error').textContent = 'กรุณากรอกเบี้ยประกัน พรบ.';
+                isValid = false;
+            }
+            
+            if ((insuranceType === 'สมัครใจ' || insuranceType === 'พรบ+สมัครใจ') && premiumVOL <= 0) {
+                document.getElementById('premiumVOL-error').textContent = 'กรุณากรอกเบี้ยประกันภาคสมัครใจ';
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+        
+        // Add record
+        function addRecord() {
+            if (!validateForm()) {
+                showAlert('กรุณากรอกข้อมูลให้ครบถ้วน', 'danger');
+                return;
+            }
+            
+            const record = {
+                id: Date.now(),
+                custName: document.getElementById('custName').value.trim(),
+                memberLevel: document.getElementById('memberLevel').value,
+                memberCode: document.getElementById('memberCode').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                address: document.getElementById('address').value.trim(),
+                docAddressType: document.getElementById('docAddressType').value,
+                docAddress: document.getElementById('docAddress').value.trim(),
+                plate: document.getElementById('plate').value.trim(),
+                model: document.getElementById('model').value.trim(),
+                year: document.getElementById('year').value.trim(),
+                vin: document.getElementById('vin').value.trim(),
+                engineNo: document.getElementById('engineNo').value.trim(),
+                cc: document.getElementById('cc').value.trim(),
+                seat: document.getElementById('seat').value.trim(),
+                color: document.getElementById('color').value.trim(),
+                accessory: document.getElementById('accessory').value.trim(),
+                useType: document.getElementById('useType').value,
+                otherUseType: document.getElementById('otherUseType').value.trim(),
+                insuranceType: document.getElementById('insuranceType').value,
+                policySubType: document.getElementById('policySubType').value,
+                companyPRB: document.getElementById('companyPRB').value,
+                premiumPRB: parseFloat(document.getElementById('premiumPRB').value) || 0,
+                discountPRB: parseFloat(document.getElementById('discountPRB').value) || 0,
+                startPRB: document.getElementById('startPRB').value,
+                endPRB: document.getElementById('endPRB').value,
+                companyVOL: document.getElementById('companyVOL').value,
+                coverageVOL: parseFloat(document.getElementById('coverageVOL').value) || 0,
+                premiumVOL: parseFloat(document.getElementById('premiumVOL').value) || 0,
+                discountVOL: parseFloat(document.getElementById('discountVOL').value) || 0,
+                startVOL: document.getElementById('startVOL').value,
+                endVOL: document.getElementById('endVOL').value,
+                paymentType: document.getElementById('paymentType').value,
+                paymentMonth: document.getElementById('paymentMonth').value,
+                paymentOther: document.getElementById('paymentOther').value.trim(),
+                totalAmount: parseFloat(document.getElementById('totalPremium').value) || 0,
+                recordDate: new Date().toISOString().split('T')[0]
+            };
+            
+            appState.records.push(record);
+            if (appState.saveRecords()) {
+                appState.updateStats();
+                appState.renderTable();
+                clearForm();
+                showAlert('บันทึกข้อมูลสำเร็จ', 'success');
+                
+                // Scroll to top of data section
+                document.querySelector('.data-section').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        // Clear form
+        function clearForm() {
+            document.getElementById('formInsurance').reset();
+            document.getElementById('totalPremium').value = '0.00';
+            
+            // Reset conditional fields
+            document.getElementById('memberCodeField').style.display = 'none';
+            document.getElementById('docAddressField').style.display = 'none';
+            document.getElementById('otherUseTypeField').style.display = 'none';
+            document.getElementById('policySubField').style.display = 'none';
+            document.getElementById('paymentMonthField').style.display = 'none';
+            document.getElementById('paymentOtherField').style.display = 'none';
+            
+            // Clear error messages
+            document.querySelectorAll('.error-message').forEach(el => el.textContent = '');
+        }
+        
+        // Generate random data for testing
+        function generateRandomData() {
+            const firstNames = ['สมชาย', 'สมหญิง', 'วิชัย', 'สุภาพร', 'นิติ', 'กิตติ', 'อรรถพล', 'ธนา', 'สุรศักดิ์', 'ชาติชาย'];
+            const lastNames = ['ใจดี', 'รักษา', 'มีสุข', 'เกษมสุข', 'สุขใจ', 'พูลผล', 'วงศ์สิน', 'ศิริพงษ์', 'เจริญรุ่งเรือง', 'สมบูรณ์ทรัพย์'];
+            const carBrands = ['Toyota', 'Honda', 'Isuzu', 'Mitsubishi', 'Nissan', 'Mazda', 'Ford', 'Chevrolet', 'BMW', 'Mercedes-Benz'];
+            const carModels = ['Vios', 'City', 'Hilux', 'Triton', 'Almera', '3', 'Ranger', 'Colorado', '320i', 'C200'];
+            const provinces = ['กทม.', 'เชียงใหม่', 'ขอนแก่น', 'ชลบุรี', 'สุราษฎร์ธานี', 'ภูเก็ต', 'นครราชสีมา', 'สงขลา', 'อุบลราชธานี', 'นครสวรรค์'];
+            const insuranceCompanies = ['วิริยะประกันภัย', 'คุ้มภัยโตเกียวมารีน', 'กรุงเทพประกันภัย', 'เมืองไทยประกันภัย', 'ธนชาตประกันภัย'];
+            
+            const randomFirstName = firstNames[Math.floor(Math.random() * firstNames.length)];
+            const randomLastName = lastNames[Math.floor(Math.random() * lastNames.length)];
+            const randomBrand = carBrands[Math.floor(Math.random() * carBrands.length)];
+            const randomModel = carModels[Math.floor(Math.random() * carModels.length)];
+            const randomProvince = provinces[Math.floor(Math.random() * provinces.length)];
+            const randomInsurance = insuranceCompanies[Math.floor(Math.random() * insuranceCompanies.length)];
+            const randomYear = 2015 + Math.floor(Math.random() * 9);
+            const randomPremium = 5000 + Math.floor(Math.random() * 20000);
+            const randomDiscount = Math.floor(Math.random() * 2000);
+            
+            // Fill form with random data
+            document.getElementById('custName').value = `${randomFirstName} ${randomLastName}`;
+            document.getElementById('phone').value = '0' + (Math.floor(Math.random() * 900000000) + 100000000);
+            document.getElementById('address').value = `123/45 ถ.สุขุมวิท แขวงคลองเตย เขตวัฒนา กรุงเทพฯ 10110`;
+            document.getElementById('plate').value = `${String.fromCharCode(65 + Math.floor(Math.random() * 26))}${String.fromCharCode(65 + Math.floor(Math.random() * 26))}-${Math.floor(Math.random() * 9000) + 1000}`;
+            document.getElementById('model').value = `${randomBrand} ${randomModel}`;
+            document.getElementById('year').value = randomYear;
+            document.getElementById('vin').value = `VIN${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
+            document.getElementById('engineNo').value = `ENG${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+            document.getElementById('cc').value = 1500 + Math.floor(Math.random() * 2000);
+            document.getElementById('seat').value = 5 + Math.floor(Math.random() * 3);
+            document.getElementById('color').value = ['ขาว', 'ดำ', 'เทา', 'เงิน', 'น้ำเงิน', 'แดง'][Math.floor(Math.random() * 6)];
+            document.getElementById('accessory').value = 'เครื่องเล่น MP3, กล้องติดรถยนต์';
+            
+            // Insurance data
+            const insuranceType = ['พรบ', 'สมัครใจ', 'พรบ+สมัครใจ'][Math.floor(Math.random() * 3)];
+            document.getElementById('insuranceType').value = insuranceType;
+            togglePolicySub();
+            
+            if (insuranceType === 'สมัครใจ' || insuranceType === 'พรบ+สมัครใจ') {
+                document.getElementById('policySubType').value = ['ประกันชั้น 1', 'ประกันชั้น 2+', 'ประกันชั้น 3+', 'ประกันชั้น 3'][Math.floor(Math.random() * 4)];
+                document.getElementById('companyVOL').value = randomInsurance;
+                document.getElementById('coverageVOL').value = 300000 + Math.floor(Math.random() * 700000);
+                document.getElementById('premiumVOL').value = randomPremium;
+                document.getElementById('discountVOL').value = randomDiscount;
+            }
+            
+            if (insuranceType === 'พรบ' || insuranceType === 'พรบ+สมัครใจ') {
+                document.getElementById('companyPRB').value = randomInsurance;
+                document.getElementById('premiumPRB').value = 600 + Math.floor(Math.random() * 400);
+                document.getElementById('discountPRB').value = Math.floor(Math.random() * 100);
+            }
+            
+            // Payment type
+            const paymentType = Math.random() > 0.5 ? 'เต็มจำนวน' : 'ผ่อนชำระ';
+            document.getElementById('paymentType').value = paymentType;
+            togglePaymentPlan();
+            
+            if (paymentType === 'ผ่อนชำระ') {
+                document.getElementById('paymentMonth').value = ['3m', '6m', '10m'][Math.floor(Math.random() * 3)];
+            }
+            
+            // Calculate total
+            calcTotal();
+            
+            showAlert('สร้างข้อมูลตัวอย่างสำเร็จ', 'info');
+        }
+        
+        // View record
+        function viewRecord(id) {
+            const record = appState.records.find(r => r.id === id);
+            if (!record) return;
+            
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = '';
+            
+            // Personal info
+            const personalSection = createDetailSection('ข้อมูลส่วนตัว', [
+                { label: 'ชื่อลูกค้า', value: record.custName },
+                { label: 'ระดับสมาชิก', value: record.memberLevel },
+                { label: 'รหัสสมาชิก', value: record.memberCode || '-' },
+                { label: 'เบอร์โทร', value: record.phone },
+                { label: 'ที่อยู่', value: record.address || '-' },
+                { label: 'ที่อยู่จัดส่งเอกสาร', value: record.docAddressType === 'ที่อยู่อื่น' ? record.docAddress : 'ตามบัตรประชาชน' }
+            ]);
+            modalBody.appendChild(personalSection);
+            
+            // Car info
+            const carSection = createDetailSection('ข้อมูลรถ', [
+                { label: 'ทะเบียนรถ', value: record.plate },
+                { label: 'ยี่ห้อ/รุ่น', value: record.model },
+                { label: 'ปีรถ', value: record.year },
+                { label: 'เลขตัวถัง (VIN)', value: record.vin || '-' },
+                { label: 'เลขเครื่องยนต์', value: record.engineNo || '-' },
+                { label: 'ซีซี', value: record.cc || '-' },
+                { label: 'จำนวนที่นั่ง', value: record.seat || '-' },
+                { label: 'สีรถ', value: record.color || '-' },
+                { label: 'อุปกรณ์ตกแต่ง', value: record.accessory || '-' },
+                { label: 'ลักษณะการใช้งาน', value: record.useType === 'อื่นๆ' ? record.otherUseType : record.useType }
+            ]);
+            modalBody.appendChild(carSection);
+            
+            // Insurance info
+            const insuranceInfo = [
+                { label: 'ประเภทประกัน', value: record.insuranceType }
+            ];
+            
+            if (record.policySubType) {
+                insuranceInfo.push({ label: 'ประเภทประกันภาคสมัครใจ', value: record.policySubType });
+            }
+            
+            const insuranceSection = createDetailSection('ข้อมูลประกันภัย', insuranceInfo);
+            modalBody.appendChild(insuranceSection);
+            
+            // PRB info
+            if (record.insuranceType === 'พรบ' || record.insuranceType === 'พรบ+สมัครใจ') {
+                const prbSection = createDetailSection('ประกัน พ.ร.บ.', [
+                    { label: 'บริษัทประกัน', value: record.companyPRB || '-' },
+                    { label: 'เบี้ยประกัน', value: record.premiumPRB.toLocaleString('th-TH') + ' บาท' },
+                    { label: 'ส่วนลด', value: record.discountPRB.toLocaleString('th-TH') + ' บาท' },
+                    { label: 'วันเริ่มคุ้มครอง', value: record.startPRB || '-' },
+                    { label: 'วันหมดอายุ', value: record.endPRB || '-' }
+                ]);
+                modalBody.appendChild(prbSection);
+            }
+            
+            // VOL info
+            if (record.insuranceType === 'สมัครใจ' || record.insuranceType === 'พรบ+สมัครใจ') {
+                const volSection = createDetailSection('ประกันภาคสมัครใจ', [
+                    { label: 'บริษัทประกัน', value: record.companyVOL || '-' },
+                    { label: 'ทุนประกันภัย', value: record.coverageVOL.toLocaleString('th-TH') + ' บาท' },
+                    { label: 'เบี้ยประกัน', value: record.premiumVOL.toLocaleString('th-TH') + ' บาท' },
+                    { label: 'ส่วนลด', value: record.discountVOL.toLocaleString('th-TH') + ' บาท' },
+                    { label: 'วันเริ่มคุ้มครอง', value: record.startVOL || '-' },
+                    { label: 'วันหมดอายุ', value: record.endVOL || '-' }
+                ]);
+                modalBody.appendChild(volSection);
+            }
+            
+            // Payment info
+            const paymentInfo = [
+                { label: 'วิธีการชำระเงิน', value: record.paymentType },
+                { label: 'ยอดรวมทั้งสิ้น', value: record.totalAmount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' บาท' }
+            ];
+            
+            if (record.paymentType === 'ผ่อนชำระ') {
+                if (record.paymentMonth === 'other') {
+                    paymentInfo.push({ label: 'ระยะเวลาผ่อนชำระ', value: record.paymentOther + ' เดือน' });
+                } else {
+                    paymentInfo.push({ label: 'ระยะเวลาผ่อนชำระ', value: record.paymentMonth });
+                }
+            }
+            
+            const paymentSection = createDetailSection('การชำระเงิน', paymentInfo);
+            modalBody.appendChild(paymentSection);
+            
+            // Record info
+            const recordSection = createDetailSection('ข้อมูลการบันทึก', [
+                { label: 'วันที่บันทึก', value: record.recordDate }
+            ]);
+            modalBody.appendChild(recordSection);
+            
+            // Show modal
+            document.getElementById('detailModal').style.display = 'block';
+        }
+        
+        // Create detail section
+        function createDetailSection(title, items) {
+            const section = document.createElement('div');
+            section.innerHTML = `<h4 style="margin-bottom: 1rem; color: var(--primary-dark); font-size: 1.125rem;">${title}</h4>`;
+            
+            items.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'detail-row';
+                
+                const label = document.createElement('div');
+                label.className = 'detail-label';
+                label.textContent = item.label;
+                
+                const value = document.createElement('div');
+                value.className = 'detail-value';
+                value.textContent = item.value;
+                
+                row.appendChild(label);
+                row.appendChild(value);
+                section.appendChild(row);
+            });
+            
+            return section;
+        }
+        
+        // Edit record
+        function editRecord(id) {
+            const record = appState.records.find(r => r.id === id);
+            if (!record) return;
+            
+            // Fill form with record data
+            document.getElementById('custName').value = record.custName;
+            document.getElementById('memberLevel').value = record.memberLevel;
+            toggleMemberCode();
+            document.getElementById('memberCode').value = record.memberCode || '';
+            document.getElementById('phone').value = record.phone;
+            document.getElementById('address').value = record.address || '';
+            document.getElementById('docAddressType').value = record.docAddressType;
+            toggleDocAddress();
+            document.getElementById('docAddress').value = record.docAddress || '';
+            document.getElementById('plate').value = record.plate;
+            document.getElementById('model').value = record.model;
+            document.getElementById('year').value = record.year;
+            document.getElementById('vin').value = record.vin || '';
+            document.getElementById('engineNo').value = record.engineNo || '';
+            document.getElementById('cc').value = record.cc || '';
+            document.getElementById('seat').value = record.seat || '';
+            document.getElementById('color').value = record.color || '';
+            document.getElementById('accessory').value = record.accessory || '';
+            document.getElementById('useType').value = record.useType;
+            toggleOtherUseType();
+            document.getElementById('otherUseType').value = record.otherUseType || '';
+            document.getElementById('insuranceType').value = record.insuranceType;
+            togglePolicySub();
+            document.getElementById('policySubType').value = record.policySubType || '';
+            document.getElementById('companyPRB').value = record.companyPRB || '';
+            document.getElementById('premiumPRB').value = record.premiumPRB;
+            document.getElementById('discountPRB').value = record.discountPRB;
+            document.getElementById('startPRB').value = record.startPRB || '';
+            document.getElementById('endPRB').value = record.endPRB || '';
+            document.getElementById('companyVOL').value = record.companyVOL || '';
+            document.getElementById('coverageVOL').value = record.coverageVOL;
+            document.getElementById('premiumVOL').value = record.premiumVOL;
+            document.getElementById('discountVOL').value = record.discountVOL;
+            document.getElementById('startVOL').value = record.startVOL || '';
+            document.getElementById('endVOL').value = record.endVOL || '';
+            document.getElementById('paymentType').value = record.paymentType;
+            togglePaymentPlan();
+            document.getElementById('paymentMonth').value = record.paymentMonth || '';
+            document.getElementById('paymentOther').value = record.paymentOther || '';
+            
+            calcTotal();
+            
+            // Scroll to form
+            document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth' });
+            
+            showAlert('กรอกข้อมูลใหม่และกดบันทึกข้อมูลเพื่ออัปเดต', 'info');
+            
+            // Remove the record from the array temporarily
+            appState.records = appState.records.filter(r => r.id !== id);
+        }
+        
+        // Delete record
+        function deleteRecord(id) {
+            if (confirm('คุณแน่ใจหรือไม่ว่าต้องการลบรายการนี้?')) {
+                appState.records = appState.records.filter(r => r.id !== id);
+                if (appState.saveRecords()) {
+                    appState.updateStats();
+                    appState.renderTable();
+                    showAlert('ลบข้อมูลสำเร็จ', 'success');
+                }
+            }
+        }
+        
+        // Delete selected records
+        function deleteSelectedRecords() {
+            if (appState.selectedRecords.size === 0) {
+                showAlert('กรุณาเลือกรายการที่ต้องการลบ', 'warning');
+                return;
+            }
+            
+            if (confirm(`คุณแน่ใจหรือไม่ว่าต้องการลบรายการที่เลือก (${appState.selectedRecords.size} รายการ)?`)) {
+                appState.records = appState.records.filter(r => !appState.selectedRecords.has(r.id));
+                if (appState.saveRecords()) {
+                    appState.selectedRecords.clear();
+                    document.getElementById('selectAll').checked = false;
+                    appState.updateStats();
+                    appState.renderTable();
+                    showAlert('ลบข้อมูลสำเร็จ', 'success');
+                }
+            }
+        }
+        
+        // Clear all data
+        function clearAllData() {
+            if (confirm('คุณแน่ใจหรือไม่ว่าต้องการลบข้อมูลทั้งหมด? การกระทำนี้ไม่สามารถย้อนกลับได้')) {
+                appState.records = [];
+                localStorage.removeItem('insuranceRecords');
+                appState.selectedRecords.clear();
+                document.getElementById('selectAll').checked = false;
+                appState.updateStats();
+                appState.renderTable();
+                showAlert('ลบข้อมูลทั้งหมดสำเร็จ', 'success');
+            }
+        }
+        
+        // Export to Excel
+        function exportExcel() {
+            if (appState.records.length === 0) {
+                showAlert('ไม่มีข้อมูลสำหรับส่งออก', 'warning');
+                return;
+            }
+            
+            showLoading(true);
+            
+            setTimeout(() => {
+                const worksheet = XLSX.utils.json_to_sheet(appState.records.map(record => ({
+                    'ชื่อลูกค้า': record.custName,
+                    'ระดับสมาชิก': record.memberLevel,
+                    'รหัสสมาชิก': record.memberCode || '',
+                    'เบอร์โทร': record.phone,
+                    'ที่อยู่': record.address || '',
+                    'ที่อยู่จัดส่งเอกสาร': record.docAddressType === 'ที่อยู่อื่น' ? record.docAddress : 'ตามบัตรประชาชน',
+                    'ทะเบียนรถ': record.plate,
+                    'ยี่ห้อ/รุ่น': record.model,
+                    'ปีรถ': record.year,
+                    'เลขตัวถัง (VIN)': record.vin || '',
+                    'เลขเครื่องยนต์': record.engineNo || '',
+                    'ซีซี': record.cc || '',
+                    'จำนวนที่นั่ง': record.seat || '',
+                    'สีรถ': record.color || '',
+                    'อุปกรณ์ตกแต่ง': record.accessory || '',
+                    'ลักษณะการใช้งาน': record.useType === 'อื่นๆ' ? record.otherUseType : record.useType,
+                    'ประเภทประกัน': record.insuranceType,
+                    'ประเภทประกันภาคสมัครใจ': record.policySubType || '',
+                    'บริษัทประกัน พรบ.': record.companyPRB || '',
+                    'เบี้ย พรบ.': record.premiumPRB,
+                    'ส่วนลด พรบ.': record.discountPRB,
+                    'วันเริ่มคุ้มครอง พรบ.': record.startPRB || '',
+                    'วันหมดอายุ พรบ.': record.endPRB || '',
+                    'บริษัทประกัน ภาคสมัครใจ': record.companyVOL || '',
+                    'ทุนประกันภัย': record.coverageVOL,
+                    'เบี้ยประกัน': record.premiumVOL,
+                    'ส่วนลดประกัน': record.discountVOL,
+                    'วันเริ่มคุ้มครอง ประกันภัยภาคสมัครใจ': record.startVOL || '',
+                    'วันหมดอายุ ประกันภัยภาคสมัครใจ': record.endVOL || '',
+                    'วิธีการชำระเงิน': record.paymentType,
+                    'ระยะเวลาผ่อนชำระ': record.paymentType === 'ผ่อนชำระ' ? 
+                        (record.paymentMonth === 'other' ? record.paymentOther + ' เดือน' : record.paymentMonth) : '',
+                    'ยอดรวมทั้งสิ้น': record.totalAmount,
+                    'วันที่บันทึก': record.recordDate
+                })));
+                
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, 'Insurance Records');
+                
+                const fileName = `Insurance_Records_${new Date().toISOString().split('T')[0]}.xlsx`;
+                XLSX.writeFile(workbook, fileName);
+                
+                showLoading(false);
+                showAlert('ส่งออกข้อมูลเป็น Excel สำเร็จ', 'success');
+            }, 500);
+        }
+        
+        // Export to CSV
+        function exportCSV() {
+            if (appState.records.length === 0) {
+                showAlert('ไม่มีข้อมูลสำหรับส่งออก', 'warning');
+                return;
+            }
+            
+            showLoading(true);
+            
+            setTimeout(() => {
+                const headers = [
+                    'ชื่อลูกค้า', 'ระดับสมาชิก', 'รหัสสมาชิก', 'เบอร์โทร', 'ที่อยู่', 
+                    'ที่อยู่จัดส่งเอกสาร', 'ทะเบียนรถ', 'ยี่ห้อ/รุ่น', 'ปีรถ', 'เลขตัวถัง (VIN)', 
+                    'เลขเครื่องยนต์', 'ซีซี', 'จำนวนที่นั่ง', 'สีรถ', 'อุปกรณ์ตกแต่ง', 
+                    'ลักษณะการใช้งาน', 'ประเภทประกัน', 'ประเภทประกันภาคสมัครใจ', 'บริษัทประกัน พรบ.', 
+                    'เบี้ย พรบ.', 'ส่วนลด พรบ.', 'วันเริ่มคุ้มครอง พรบ.', 'วันหมดอายุ พรบ.', 
+                    'บริษัทประกัน ภาคสมัครใจ', 'ทุนประกันภัย', 'เบี้ยประกัน', 'ส่วนลดประกัน', 
+                    'วันเริ่มคุ้มครอง ประกันภัยภาคสมัครใจ', 'วันหมดอายุ ประกันภัยภาคสมัครใจ', 
+                    'วิธีการชำระเงิน', 'ระยะเวลาผ่อนชำระ', 'ยอดรวมทั้งสิ้น', 'วันที่บันทึก'
+                ];
+                
+                let csvContent = headers.join(',') + '\n';
+                
+                appState.records.forEach(record => {
+                    const row = [
+                        record.custName,
+                        record.memberLevel,
+                        record.memberCode || '',
+                        record.phone,
+                        record.address || '',
+                        record.docAddressType === 'ที่อยู่อื่น' ? record.docAddress : 'ตามบัตรประชาชน',
+                        record.plate,
+                        record.model,
+                        record.year,
+                        record.vin || '',
+                        record.engineNo || '',
+                        record.cc || '',
+                        record.seat || '',
+                        record.color || '',
+                        record.accessory || '',
+                        record.useType === 'อื่นๆ' ? record.otherUseType : record.useType,
+                        record.insuranceType,
+                        record.policySubType || '',
+                        record.companyPRB || '',
+                        record.premiumPRB,
+                        record.discountPRB,
+                        record.startPRB || '',
+                        record.endPRB || '',
+                        record.companyVOL || '',
+                        record.coverageVOL,
+                        record.premiumVOL,
+                        record.discountVOL,
+                        record.startVOL || '',
+                        record.endVOL || '',
+                        record.paymentType,
+                        record.paymentType === 'ผ่อนชำระ' ? 
+                            (record.paymentMonth === 'other' ? record.paymentOther + ' เดือน' : record.paymentMonth) : '',
+                        record.totalAmount,
+                        record.recordDate
+                    ];
+                    
+                    csvContent += row.map(cell => `"${cell}"`).join(',') + '\n';
+                });
+                
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.setAttribute('href', url);
+                link.setAttribute('download', `Insurance_Records_${new Date().toISOString().split('T')[0]}.csv`);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                showLoading(false);
+                showAlert('ส่งออกข้อมูลเป็น CSV สำเร็จ', 'success');
+            }, 500);
+        }
+        
+        // Backup data
+        function backupData() {
+            try {
+                const dataStr = JSON.stringify(appState.records);
+                const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+                
+                const exportFileDefaultName = `insurance_backup_${new Date().toISOString().split('T')[0]}.json`;
+                
+                const linkElement = document.createElement('a');
+                linkElement.setAttribute('href', dataUri);
+                linkElement.setAttribute('download', exportFileDefaultName);
+                linkElement.click();
+                
+                showAlert('สำรองข้อมูลสำเร็จ', 'success');
+            } catch (e) {
+                console.error('Backup error:', e);
+                showAlert('เกิดข้อผิดพลาดในการสำรองข้อมูล', 'danger');
+            }
+        }
+        
+        // Import data
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            showLoading(true);
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    let data;
+                    const fileName = file.name.toLowerCase();
+                    
+                    if (fileName.endsWith('.json')) {
+                        data = JSON.parse(e.target.result);
+                        processImportedData(data);
+                    } else if (fileName.endsWith('.xlsx') || fileName.endsWith('.xls')) {
+                        const workbook = XLSX.read(e.target.result, { type: 'binary' });
+                        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                        data = XLSX.utils.sheet_to_json(firstSheet);
+                        processImportedData(data);
+                    } else if (fileName.endsWith('.csv')) {
+                        const lines = e.target.result.split('\n');
+                        const headers = lines[0].split(',').map(h => h.replace(/"/g, ''));
+                        data = [];
+                        
+                        for (let i = 1; i < lines.length; i++) {
+                            if (lines[i].trim() === '') continue;
+                            
+                            const values = lines[i].split(',').map(v => v.replace(/"/g, ''));
+                            const obj = {};
+                            
+                            headers.forEach((header, index) => {
+                                obj[header] = values[index] || '';
+                            });
+                            
+                            data.push(obj);
+                        }
+                        processImportedData(data);
+                    } else {
+                        showAlert('รูปแบบไฟล์ไม่รองรับ', 'danger');
+                        showLoading(false);
+                    }
+                } catch (error) {
+                    console.error('Import error:', error);
+                    showAlert('เกิดข้อผิดพลาดในการนำเข้าข้อมูล: ' + error.message, 'danger');
+                    showLoading(false);
+                }
+            };
+            
+            reader.onerror = function() {
+                showAlert('เกิดข้อผิดพลาดในการอ่านไฟล์', 'danger');
+                showLoading(false);
+            };
+            
+            reader.readAsBinaryString(file);
+        }
+        
+        function processImportedData(data) {
+            if (!Array.isArray(data)) {
+                showAlert('รูปแบบข้อมูลไม่ถูกต้อง', 'danger');
+                showLoading(false);
+                return;
+            }
+            
+            try {
+                const newRecords = data.map(item => ({
+                    id: Date.now() + Math.random(),
+                    custName: item['ชื่อลูกค้า'] || '',
+                    memberLevel: item['ระดับสมาชิก'] || 'ไม่เป็นสมาชิก',
+                    memberCode: item['รหัสสมาชิก'] || '',
+                    phone: item['เบอร์โทร'] || '',
+                    address: item['ที่อยู่'] || '',
+                    docAddressType: item['ที่อยู่จัดส่งเอกสาร'] === 'ตามบัตรประชาชน' ? 'ตามบัตรประชาชน' : 'ที่อยู่อื่น',
+                    docAddress: item['ที่อยู่จัดส่งเอกสาร'] === 'ตามบัตรประชาชน' ? '' : item['ที่อยู่จัดส่งเอกสาร'] || '',
+                    plate: item['ทะเบียนรถ'] || '',
+                    model: item['ยี่ห้อ/รุ่น'] || '',
+                    year: item['ปีรถ'] || '',
+                    vin: item['เลขตัวถัง (VIN)'] || '',
+                    engineNo: item['เลขเครื่องยนต์'] || '',
+                    cc: item['ซีซี'] || '',
+                    seat: item['จำนวนที่นั่ง'] || '',
+                    color: item['สีรถ'] || '',
+                    accessory: item['อุปกรณ์ตกแต่ง'] || '',
+                    useType: item['ลักษณะการใช้งาน'] || 'ใช้ส่วนบุคคล',
+                    otherUseType: item['ลักษณะการใช้งาน'] === 'ใช้ส่วนบุคคล' || item['ลักษณะการใช้งาน'] === 'รับจ้าง' ? '' : item['ลักษณะการใช้งาน'] || '',
+                    insuranceType: item['ประเภทประกัน'] || '',
+                    policySubType: item['ประเภทประกันภาคสมัครใจ'] || '',
+                    companyPRB: item['บริษัทประกัน พรบ.'] || '',
+                    premiumPRB: parseFloat(item['เบี้ย พรบ.']) || 0,
+                    discountPRB: parseFloat(item['ส่วนลด พรบ.']) || 0,
+                    startPRB: item['วันเริ่มคุ้มครอง พรบ.'] || '',
+                    endPRB: item['วันหมดอายุ พรบ.'] || '',
+                    companyVOL: item['บริษัทประกัน ภาคสมัครใจ'] || '',
+                    coverageVOL: parseFloat(item['ทุนประกันภัย']) || 0,
+                    premiumVOL: parseFloat(item['เบี้ยประกัน']) || 0,
+                    discountVOL: parseFloat(item['ส่วนลดประกัน']) || 0,
+                    startVOL: item['วันเริ่มคุ้มครอง ประกันภัยภาคสมัครใจ'] || '',
+                    endVOL: item['วันหมดอายุ ประกันภัยภาคสมัครใจ'] || '',
+                    paymentType: item['วิธีการชำระเงิน'] || 'เต็มจำนวน',
+                    paymentMonth: item['ระยะเวลาผ่อนชำระ'] || '',
+                    paymentOther: item['ระยะเวลาผ่อนชำระ'] || '',
+                    totalAmount: parseFloat(item['ยอดรวมทั้งสิ้น']) || 0,
+                    recordDate: item['วันที่บันทึก'] || new Date().toISOString().split('T')[0]
+                }));
+                
+                appState.records = [...appState.records, ...newRecords];
+                if (appState.saveRecords()) {
+                    appState.updateStats();
+                    appState.renderTable();
+                    showAlert(`นำเข้าข้อมูลสำเร็จ ${newRecords.length} รายการ`, 'success');
+                } else {
+                    showAlert('ไม่สามารถบันทึกข้อมูลที่นำเข้าได้', 'danger');
+                }
+            } catch (error) {
+                console.error('Data processing error:', error);
+                showAlert('เกิดข้อผิดพลาดในการประมวลผลข้อมูล: ' + error.message, 'danger');
+            } finally {
+                showLoading(false);
+                // Reset file input
+                event.target.value = '';
+            }
+        }
+        
+        // Print table
+        function printTable() {
+            if (appState.records.length === 0) {
+                showAlert('ไม่มีข้อมูลสำหรับพิมพ์', 'warning');
+                return;
+            }
+            
+            showLoading(true);
+            
+            setTimeout(() => {
+                const printContent = document.createElement('div');
+                printContent.innerHTML = `
+                    <h1 style="text-align: center; margin-bottom: 20px;">รายงานข้อมูลการขายประกันรถยนต์</h1>
+                    <p style="text-align: center; margin-bottom: 20px;">พิมพ์เมื่อ: ${new Date().toLocaleString('th-TH')}</p>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background-color: #f2f2f2;">
+                                <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">ลำดับ</th>
+                                <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">ชื่อลูกค้า</th>
+                                <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">เบอร์โทร</th>
+                                <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">ทะเบียนรถ</th>
+                                <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">ยี่ห้อ/รุ่น</th>
+                                <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">ปีรถ</th>
+                                <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">ประเภทประกัน</th>
+                                <th style="border: 1px solid #ddd; padding: 8px; text-align: right;">ยอดรวม (บาท)</th>
+                                <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">วันที่บันทึก</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${appState.filteredRecords.map((record, index) => `
+                                <tr>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">${index + 1}</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">${record.custName}</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">${record.phone}</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">${record.plate}</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">${record.model}</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">${record.year}</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">${record.insuranceType}</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${record.totalAmount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;">${record.recordDate}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                        <tfoot>
+                            <tr style="background-color: #f2f2f2; font-weight: bold;">
+                                <td colspan="7" style="border: 1px solid #ddd; padding: 8px; text-align: right;">รวมทั้งหมด</td>
+                                <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${appState.filteredRecords.reduce((sum, record) => sum + record.totalAmount, 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                                <td style="border: 1px solid #ddd; padding: 8px;"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                `;
+                
+                const printWindow = window.open('', '_blank');
+                printWindow.document.write(`
+                    <html>
+                        <head>
+                            <title>รายงานข้อมูลการขายประกันรถยนต์</title>
+                            <style>
+                                body { font-family: 'Sarabun', sans-serif; margin: 20px; }
+                                table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                                th, td { border: 1px solid #ddd; padding: 8px; }
+                                th { background-color: #f2f2f2; text-align: left; }
+                                @media print {
+                                    body { margin: 10px; }
+                                }
+                            </style>
+                        </head>
+                        <body>
+                            ${printContent.innerHTML}
+                        </body>
+                    </html>
+                `);
+                printWindow.document.close();
+                
+                printWindow.onload = function() {
+                    printWindow.print();
+                    printWindow.close();
+                    showLoading(false);
+                };
+            }, 500);
+        }
+        
+        // Show alert
+        function showAlert(message, type = 'info') {
+            const alertContainer = document.getElementById('alertContainer');
+            
+            // ตรวจสอบว่ามี alert เดิมอยู่หรือไม่ ถ้ามีให้ลบออกก่อน
+            const existingAlert = alertContainer.querySelector('.alert');
+            if (existingAlert) {
+                existingAlert.remove();
+            }
+            
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            
+            let icon = '';
+            switch (type) {
+                case 'success':
+                    icon = '<i class="fas fa-check-circle"></i>';
+                    break;
+                case 'danger':
+                    icon = '<i class="fas fa-exclamation-circle"></i>';
+                    break;
+                case 'warning':
+                    icon = '<i class="fas fa-exclamation-triangle"></i>';
+                    break;
+                case 'info':
+                    icon = '<i class="fas fa-info-circle"></i>';
+                    break;
+            }
+            
+            alert.innerHTML = `
+                ${icon}
+                <span>${message}</span>
+                <span class="close-alert" onclick="this.parentElement.remove()">&times;</span>
+            `;
+            
+            alertContainer.appendChild(alert);
+            
+            // Auto remove after 5 seconds
+            const timeoutId = setTimeout(() => {
+                if (alert.parentElement) {
+                    alert.remove();
+                }
+            }, 5000);
+            
+            // เก็บ timeoutId ไว้ใน alert element เพื่อใช้ clear ถ้าจำเป็น
+            alert.dataset.timeoutId = timeoutId;
+            
+            // Clear timeout when manually closed
+            alert.querySelector('.close-alert').addEventListener('click', function() {
+                clearTimeout(parseInt(alert.dataset.timeoutId));
+            });
+        }
+        
+        // Show/hide loading overlay
+        function showLoading(show) {
+            document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none';
+        }
+        
+        // Close modal
+        function closeModal() {
+            document.getElementById('detailModal').style.display = 'none';
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('detailModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
